@@ -120,7 +120,7 @@ export function applyBlock(current: Position, block: Block): Position {
 
   const scale = block.unit === "inch" ? 25.4 : 1;
   const next = { ...current };
-  for (const axis of AXES.map((item) => item.toLowerCase()) as (keyof Position)[]) {
+  for (const axis of ["x", "y", "z"] as const) {
     const value = block.target[axis];
     if (value !== undefined) {
       next[axis] = block.absolute ? value * scale : current[axis] + value * scale;
