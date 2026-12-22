@@ -13,7 +13,7 @@ export interface Block {
 
 const WORD = /([A-Z])\s*([-+]?(?:\d+\.?\d*|\.\d+))/gi;
 
-/** Parses only the documented learning subset. Unknown G/M codes are warnings, never executed. */
+/** Parses only the documented learning subset. Unknown motion codes invalidate that block. */
 export function parseProgram(source: string): Block[] {
   let absolute = true;
   let unit: Unit = "mm";
@@ -31,7 +31,10 @@ export function parseProgram(source: string): Block[] {
         else if (value === 91) absolute = false;
         else if (value === 20) unit = "inch";
         else if (value === 21) unit = "mm";
-        else warnings.push(`G${value} chưa được hỗ trợ`);
+        else {
+          motion = null;
+          warnings.push(`G${value} chưa được hỗ trợ; bỏ qua chuyển động ở dòng này`);
+        }
       } else if (letter === "X" || letter === "Y" || letter === "Z") {
         target[letter.toLowerCase() as keyof Position] = value;
       } else if (letter !== "F" && letter !== "N") {
@@ -43,6 +46,7 @@ export function parseProgram(source: string): Block[] {
 }
 
 export function applyBlock(current: Position, block: Block): Position {
+  if (block.motion === null) return current;
   const scale = block.unit === "inch" ? 25.4 : 1;
   const next = { ...current };
   for (const axis of ["x", "y", "z"] as const) {
