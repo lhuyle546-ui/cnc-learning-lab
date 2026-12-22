@@ -33,7 +33,7 @@ Open-source, offline-first CNC simulator for learning and experimentation. Desig
 - Safety: distinguish simulation from real machine operation.
 
 ## Status
-Planning and repository bootstrap. Next: establish an iPhone-friendly edit/preview/test workflow, then build the smallest runnable application shell.
+Bootstrap implemented: React + TypeScript + Vite app shell, mobile-first G-code editor, starter G0/G1 and modal parser, local service-worker shell cache, PWA manifest, and GitHub Actions build workflow. Build status is pending the first Actions run. The current machine view is a 2D placeholder; Three.js 3D simulation, robust parser tests, IndexedDB persistence, and install icons are not implemented yet.
 
 ## License
 Application source is intended to use the MIT License. Third-party dependencies and assets retain their own licenses; see their notices before redistribution.
