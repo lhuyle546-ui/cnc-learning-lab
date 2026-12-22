@@ -1,0 +1,12 @@
+{
+  "name": "CNC Learning Lab",
+  "short_name": "CNC Lab",
+  "description": "Mô phỏng CNC mã nguồn mở dành cho học tập.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10151b",
+  "theme_color": "#10151b",
+  "icons": []
+}
