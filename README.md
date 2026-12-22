@@ -8,7 +8,8 @@ Open-source, offline-first CNC learning and simulation project. Designed for iPh
 
 - React + TypeScript + Vite application shell.
 - Vietnamese-first, mobile-first interface.
-- Basic G-code parser for G0, G1, G90/G91, G20/G21 and X/Y/Z coordinates.
+- Modal G-code parser for G0/G1, G90/G91, G20/G21 and X/Y/Z coordinates, including incremental moves and inch-to-mm conversion.
+- Safer handling for unsupported motion, malformed comments, duplicate axes and unrecognized syntax.
 - Single-block stepping and live coordinate display.
 - Unsupported motion codes are warned and their movement is ignored.
 - PWA manifest and service worker for app-shell caching.
@@ -26,7 +27,7 @@ npm run build
 
 ## MVP roadmap
 
-1. Expand parser semantics and tests, including modal-state edge cases.
+1. Continue expanding parser semantics and regression tests before adding more G-code families.
 2. Add safe simulation boundaries, feed/rapid visualization and coordinate systems.
 3. Build a 3D 3-axis milling scene with Three.js.
 4. Add IndexedDB projects, saved lessons and offline persistence.
