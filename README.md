@@ -1,39 +1,44 @@
 # CNC Learning Lab
 
-Open-source, offline-first CNC simulator for learning and experimentation. Designed to be developed and managed from an iPhone browser wherever possible.
+Open-source, offline-first CNC learning and simulation project. Designed for iPhone Safari and development from an iPhone wherever possible.
 
-> **Safety:** Educational simulator only. It is not a machine controller and must never be used to control real CNC equipment.
+> **Safety:** This is an educational simulator only. It is not a machine controller and must never be connected to or used to control real CNC equipment.
 
-## Goals
-- Learn CNC concepts through interactive visualization and G-code exercises.
-- Start with Generic G-code and a 3-axis milling MVP; later expand to 4-axis, turning, and Mill-Turn.
-- Work offline after installation/caching; keep programs and learning progress local by default.
-- No mandatory paid APIs, cloud AI, or backend services.
-- Review dependency licenses and attribution requirements before adoption.
+## Current foundation
 
-## MVP
-1. Parse a documented subset: G0, G1, G90/G91, G20/G21, and basic modal state.
-2. Visualize a 3-axis milling scene, tool position, and coordinates.
-3. Run, pause, reset, and single-block stepping.
-4. Explain syntax and travel-limit warnings.
-5. Add automated parser/interpreter tests before expanding the dialect.
+- React + TypeScript + Vite application shell.
+- Vietnamese-first, mobile-first interface.
+- Basic G-code parser for G0, G1, G90/G91, G20/G21 and X/Y/Z coordinates.
+- Single-block stepping and live coordinate display.
+- Unsupported G-codes are surfaced as warnings.
+- PWA manifest and service worker for app-shell caching.
+- MIT license; third-party dependencies retain their own licenses.
 
-## Proposed stack
-- TypeScript; React + Vite.
-- Three.js for 3D rendering.
-- IndexedDB and PWA/service worker for local/offline use.
-- Web Workers for CPU-heavy simulation when needed.
-- Rust/WASM or CAD kernels only if profiling proves necessary.
+## Run locally
+
+```sh
+npm install
+npm run dev
+npm test
+npm run build
+```
+
+## MVP roadmap
+
+1. Stabilize parser semantics and add automated tests.
+2. Add safe simulation boundaries, feed/rapid visualization and coordinate systems.
+3. Build a 3D 3-axis milling scene with Three.js.
+4. Add IndexedDB projects, saved lessons and offline persistence.
+5. Expand carefully toward 4-axis, turning and Mill-Turn after validation.
 
 ## Principles
-- Mobile-first: iPhone Safari, touch input, safe areas, and modest memory/thermal budgets.
-- Offline-first: core parsing and simulation require no network.
-- Privacy: no program upload or telemetry by default.
-- Correctness: explicitly define supported G-code; reject unsupported commands rather than guessing.
-- Safety: distinguish simulation from real machine operation.
+
+- **Mobile-first:** iPhone Safari, touch targets, safe areas and modest memory/thermal budgets.
+- **Offline-first:** core parsing and simulation must not require network access.
+- **Privacy:** no program upload, telemetry, paid API or backend by default.
+- **Correctness:** document the supported G-code subset; warn or reject unsupported commands rather than guessing.
+- **Safety:** simulation only; no machine-control output or hardware connection.
 
 ## Status
-Bootstrap implemented: React + TypeScript + Vite app shell, mobile-first G-code editor, starter G0/G1 and modal parser, local service-worker shell cache, PWA manifest, and GitHub Actions build workflow. Build status is pending the first Actions run. The current machine view is a 2D placeholder; Three.js 3D simulation, robust parser tests, IndexedDB persistence, and install icons are not implemented yet.
 
-## License
-Application source is intended to use the MIT License. Third-party dependencies and assets retain their own licenses; see their notices before redistribution.
+Foundation code is present. The first interactive 2D learning/simulation screen is in place; automated tests, 3D rendering and local project persistence remain planned work.
