@@ -1,12 +1,16 @@
 {
+  "id": "./",
   "name": "CNC Learning Lab",
   "short_name": "CNC Lab",
-  "description": "Mô phỏng CNC mã nguồn mở dành cho học tập.",
+  "description": "Offline-first CNC learning and G-code simulator.",
   "lang": "vi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#10151b",
   "theme_color": "#10151b",
-  "icons": []
+  "icons": [
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
 }
