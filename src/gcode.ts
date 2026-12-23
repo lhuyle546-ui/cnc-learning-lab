@@ -19,7 +19,7 @@ export interface SimulationStep {
   warnings: string[];
 }
 
-const WORD = /([A-Z])\\s*([-+]?(?:\\d+\\.?\\d*|\\.\\d+))/gi;
+const WORD = /([A-Z])\s*([-+]?(?:\d+\.?\d*|\.\d+))/gi;
 const AXES = ["X", "Y", "Z"] as const;
 export const DEFAULT_LIMITS: TravelLimits = { x: 300, y: 200, z: 150 };
 
@@ -29,11 +29,11 @@ export function parseProgram(source: string): Block[] {
   let unit: Unit = "mm";
   let modalMotion: Motion | null = null;
 
-  return source.split(/\\r?\\n/).map((raw, index): Block => {
+  return source.split(/\r?\n/).map((raw, index): Block => {
     let clean = raw.toUpperCase();
     const warnings: string[] = [];
     let blockingError = false;
-    clean = clean.replace(/\\([^)]*\\)/g, " ");
+    clean = clean.replace(/\([^)]*\)/g, " ");
     if (/[()]/.test(clean)) {
       warnings.push("Comment trong ngoặc không hợp lệ hoặc chưa đóng");
       blockingError = true;
@@ -42,7 +42,7 @@ export function parseProgram(source: string): Block[] {
     clean = clean.replace(/;.*$/, "").trim();
 
     const matches = [...clean.matchAll(WORD)];
-    const residue = clean.replace(WORD, " ").replace(/[%/\\s]/g, "");
+    const residue = clean.replace(WORD, " ").replace(/[%/\s]/g, "");
     if (residue.length > 0) {
       warnings.push(`Ký tự hoặc cú pháp không nhận diện: ${residue}`);
       blockingError = true;
