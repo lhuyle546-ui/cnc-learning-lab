@@ -38,7 +38,6 @@ export function App() {
   });
   const stockA = project(profile.workZero.x, profile.workZero.y);
   const stockB = project(profile.workZero.x + profile.stock.x, profile.workZero.y + profile.stock.y);
-  const updateProfile = (patch: Partial<MachineProfile>) => setProfile((old) => ({ ...old, ...patch }));
   const updateTravel = (axis: "x" | "y" | "z", edge: "min" | "max", value: number) =>
     setProfile((old) => ({ ...old, travel: { ...old.travel, [edge]: { ...old.travel[edge], [axis]: value } } }));
   const updateVector = (key: "stock" | "workZero", axis: "x" | "y" | "z", value: number) =>
