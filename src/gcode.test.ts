@@ -61,7 +61,7 @@ describe("G-code learning subset", () => {
 
   it("applies work offset to absolute coordinates but not incremental deltas", () => {
     const offset = { x: 20, y: 10, z: 0 };
-    const result = simulateProgram(parseProgram("G90 G1 X10 Y5\\nG91 X2"), undefined, offset, offset);
+    const result = simulateProgram(parseProgram("G90 G1 X10 Y5\nG91 X2"), undefined, offset, offset);
     expect(result[0].to).toEqual({ x: 30, y: 15, z: 0 });
     expect(result[1].to).toEqual({ x: 32, y: 15, z: 0 });
   });
