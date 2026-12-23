@@ -18,7 +18,7 @@ export function App() {
   const position = simulation[Math.max(0, step - 1)]?.to ?? { x: 0, y: 0, z: 0 };
   const warnings = simulation.flatMap((item) => item.warnings.map((warning) => `Dòng ${item.block.line}: ${warning}`));
   const current = simulation[step - 1];
-  const project = (x: number, y: number) => ({ x: 8 + (x / DEFAULT_LIMITS.x) * 84, y: 88 - (y / DEFAULT_LIMITS.y) * 76 });
+  const project = (x: number, y: number) => ({ x: 8 + (x / DEFAULT_LIMITS.max.x) * 84, y: 88 - (y / DEFAULT_LIMITS.max.y) * 76 });
 
   return <main className="shell">
     <header className="topbar">
@@ -58,8 +58,8 @@ export function App() {
         <div className="axis axis-x">X → 300 mm</div><div className="axis axis-y">Y ↑ 200 mm</div>
         <p>Đường dao XY · G0 nét đứt · G1 nét liền</p>
       </div>
-      <p className="hint">Giới hạn mô phỏng: X 0–300 · Y 0–200 · Z 0–150 mm. Đây là vùng mẫu, có thể tùy chỉnh ở phiên bản sau.</p>
-      {current && <p className={current.accepted ? "success" : "blocked"}>{current.accepted ? `Dòng ${current.block.line}: chuyển động được chấp nhận` : `Dòng ${current.block.line}: chuyển động bị chặn`}</p>}
+      <p className="hint">Giới hạn mô phỏng: X 0–300 · Y 0–200 · Z -150–0 mm. Đây là vùng tọa độ mẫu, không đại diện cho mọi máy.</p>
+      {current && <p className={current.block.motion === null && current.warnings.length === 0 ? "hint" : current.accepted ? "success" : "blocked"}>{current.block.motion === null && current.warnings.length === 0 ? `Dòng ${current.block.line}: lệnh thiết lập, không có chuyển động` : current.accepted ? `Dòng ${current.block.line}: chuyển động được chấp nhận` : `Dòng ${current.block.line}: chuyển động bị chặn`}</p>}
     </section>
     <section className="panel">
       <span className="eyebrow">03 / KIỂM TRA AN TOÀN</span><h2>Cảnh báo & hành trình</h2>
