@@ -213,17 +213,23 @@ export function MachineScene({ profile, steps, step, position }: Props) {
     model.add(tip);
     head.position.x = world(position).x;
     head.position.y = world(position).y;
+    head.position.z = world(position).z + 0.48;
     spindle.position.x = world(position).x;
     spindle.position.y = world(position).y;
+    spindle.position.z = world(position).z + 0.12;
     tool.position.x = world(position).x;
     tool.position.y = world(position).y;
+    tool.position.z = world(position).z - 0.26;
 
     const maxDimension = Math.max(sizeX, sizeY, sizeZ + 0.7);
-    controls.target.set(0, 0, 0);
-    camera.position.set(maxDimension * 1.25, -maxDimension * 1.65, maxDimension * 1.2);
-    camera.near = 0.05;
-    camera.far = 100;
-    camera.updateProjectionMatrix();
+    if (!camera.userData.hasInitialFit) {
+      controls.target.set(0, 0, 0);
+      camera.position.set(maxDimension * 1.25, -maxDimension * 1.65, maxDimension * 1.2);
+      camera.near = 0.05;
+      camera.far = 100;
+      camera.updateProjectionMatrix();
+      camera.userData.hasInitialFit = true;
+    }
     controls.update();
     renderer.render(scene, camera);
   }, [profile, steps, step, position]);
