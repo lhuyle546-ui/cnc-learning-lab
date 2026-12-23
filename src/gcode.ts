@@ -1,6 +1,7 @@
 export type Motion = "G0" | "G1";
 export type Unit = "mm" | "inch";
 export interface Position { x: number; y: number; z: number }
+export interface TravelLimits { x: number; y: number; z: number }
 export interface Block {
   line: number;
   source: string;
@@ -10,26 +11,29 @@ export interface Block {
   unit: Unit;
   warnings: string[];
 }
+export interface SimulationStep {
+  block: Block;
+  from: Position;
+  to: Position;
+  accepted: boolean;
+  warnings: string[];
+}
 
-const WORD = /([A-Z])\s*([-+]?(?:\d+\.?\d*|\.\d+))/gi;
+const WORD = /([A-Z])\\s*([-+]?(?:\\d+\\.?\\d*|\\.\\d+))/gi;
 const AXES = ["X", "Y", "Z"] as const;
+export const DEFAULT_LIMITS: TravelLimits = { x: 300, y: 200, z: 150 };
 
-/**
- * Educational subset only: G0/G1, G90/G91, G20/G21 and XYZ.
- * Unsupported G commands suppress movement for that block instead of guessing.
- */
+/** Educational subset only. Unsupported G commands suppress movement, never guess. */
 export function parseProgram(source: string): Block[] {
   let absolute = true;
   let unit: Unit = "mm";
   let modalMotion: Motion | null = null;
 
-  return source.split(/\r?\n/).map((raw, index): Block => {
+  return source.split(/\\r?\\n/).map((raw, index): Block => {
     let clean = raw.toUpperCase();
     const warnings: string[] = [];
     let blockingError = false;
-
-    // Remove comments while detecting malformed parenthesis comments.
-    clean = clean.replace(/\([^)]*\)/g, " ");
+    clean = clean.replace(/\\([^)]*\\)/g, " ");
     if (/[()]/.test(clean)) {
       warnings.push("Comment trong ngoặc không hợp lệ hoặc chưa đóng");
       blockingError = true;
@@ -38,7 +42,7 @@ export function parseProgram(source: string): Block[] {
     clean = clean.replace(/;.*$/, "").trim();
 
     const matches = [...clean.matchAll(WORD)];
-    const residue = clean.replace(WORD, " ").replace(/[%/\s]/g, "");
+    const residue = clean.replace(WORD, " ").replace(/[%/\\s]/g, "");
     if (residue.length > 0) {
       warnings.push(`Ký tự hoặc cú pháp không nhận diện: ${residue}`);
       blockingError = true;
@@ -58,20 +62,15 @@ export function parseProgram(source: string): Block[] {
         blockingError = true;
         continue;
       }
-
       if (letter === "G") {
         if (value === 0 || value === 1) {
           motionWords += 1;
           blockMotion = value === 0 ? "G0" : "G1";
-        } else if (value === 90) {
-          absolute = true;
-        } else if (value === 91) {
-          absolute = false;
-        } else if (value === 20) {
-          unit = "inch";
-        } else if (value === 21) {
-          unit = "mm";
-        } else {
+        } else if (value === 90) absolute = true;
+        else if (value === 91) absolute = false;
+        else if (value === 20) unit = "inch";
+        else if (value === 21) unit = "mm";
+        else {
           warnings.push(`G${value} chưa được hỗ trợ; bỏ qua chuyển động ở dòng này`);
           unsupportedG = true;
         }
@@ -93,28 +92,17 @@ export function parseProgram(source: string): Block[] {
       blockingError = true;
     }
     if (unsupportedG) blockingError = true;
-
     if (!blockingError && blockMotion !== null) modalMotion = blockMotion;
     else if (blockingError) blockMotion = null;
 
-    return {
-      line: index + 1,
-      source: raw,
-      motion: blockMotion,
-      target,
-      absolute,
-      unit,
-      warnings,
-    };
+    return { line: index + 1, source: raw, motion: blockMotion, target, absolute, unit, warnings };
   }).filter((block) => block.source.trim().length > 0);
 }
 
 export function applyBlock(current: Position, block: Block): Position {
   if (block.motion === null || block.warnings.some((warning) =>
-    warning.includes("không hợp lệ") ||
-    warning.includes("bị khai báo lặp") ||
-    warning.includes("nhiều lệnh") ||
-    warning.includes("Ký tự hoặc cú pháp") ||
+    warning.includes("không hợp lệ") || warning.includes("bị khai báo lặp") ||
+    warning.includes("nhiều lệnh") || warning.includes("Ký tự hoặc cú pháp") ||
     warning.includes("Comment trong ngoặc")
   )) return current;
 
@@ -122,9 +110,33 @@ export function applyBlock(current: Position, block: Block): Position {
   const next = { ...current };
   for (const axis of ["x", "y", "z"] as const) {
     const value = block.target[axis];
-    if (value !== undefined) {
-      next[axis] = block.absolute ? value * scale : current[axis] + value * scale;
-    }
+    if (value !== undefined) next[axis] = block.absolute ? value * scale : current[axis] + value * scale;
   }
   return next;
+}
+
+/** Simulates blocks in order and rejects any move outside the configured positive travel envelope. */
+export function simulateProgram(
+  blocks: Block[],
+  limits: TravelLimits = DEFAULT_LIMITS,
+  initial: Position = { x: 0, y: 0, z: 0 },
+): SimulationStep[] {
+  let position = { ...initial };
+  return blocks.map((block): SimulationStep => {
+    const from = { ...position };
+    const candidate = applyBlock(position, block);
+    const warnings = [...block.warnings];
+    let accepted = block.motion !== null;
+
+    for (const axis of ["x", "y", "z"] as const) {
+      if (candidate[axis] < 0 || candidate[axis] > limits[axis]) {
+        warnings.push(`Vượt hành trình trục ${axis.toUpperCase()}: ${candidate[axis].toFixed(3)} mm (giới hạn 0–${limits[axis]} mm)`);
+        accepted = false;
+      }
+    }
+    if (block.motion === null) accepted = false;
+    if (accepted) position = candidate;
+
+    return { block, from, to: accepted ? candidate : { ...from }, accepted, warnings };
+  });
 }
