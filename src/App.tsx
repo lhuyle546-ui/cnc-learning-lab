@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { MACHINE_PROFILES, cloneProfile, validateMachineProfile, type MachineProfile } from "./machine";
 import { parseProgram, simulateProgram } from "./gcode";
+import { MachineScene } from "./MachineScene";
 
 const SAMPLE = `G21
 G90
@@ -109,6 +110,7 @@ export function App() {
         {(["x", "y", "z"] as const).map((axis) => <div className="coordinate" key={axis}><span>{axis.toUpperCase()} WORK</span><strong>{workPosition[axis].toFixed(3)}</strong><small>mm</small></div>)}
       </div>
       <p className="hint">Machine XYZ: {position.x.toFixed(2)} / {position.y.toFixed(2)} / {position.z.toFixed(2)} mm</p>
+      <MachineScene profile={profile} steps={simulation} step={step} position={position} />
       <div className="machine-view">
         <div className="grid-floor"/>
         <svg className="toolpath" viewBox="0 0 100 100" role="img" aria-label="Đường chạy dao XY và biên phôi">
