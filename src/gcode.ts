@@ -115,7 +115,7 @@ export function applyBlock(current: Position, block: Block): Position {
   return next;
 }
 
-/** Simulates blocks in order and rejects any move outside the configured positive travel envelope. */
+/** Simulates blocks in order and rejects moves outside the signed travel envelope. */
 export function simulateProgram(
   blocks: Block[],
   limits: TravelLimits = DEFAULT_LIMITS,
@@ -129,8 +129,8 @@ export function simulateProgram(
     let accepted = block.motion !== null;
 
     for (const axis of ["x", "y", "z"] as const) {
-      if (candidate[axis] < 0 || candidate[axis] > limits[axis]) {
-        warnings.push(`Vượt hành trình trục ${axis.toUpperCase()}: ${candidate[axis].toFixed(3)} mm (giới hạn 0–${limits[axis]} mm)`);
+      if (candidate[axis] < limits.min[axis] || candidate[axis] > limits.max[axis]) {
+        warnings.push(`Vượt hành trình trục ${axis.toUpperCase()}: ${candidate[axis].toFixed(3)} mm (giới hạn ${limits.min[axis]} đến ${limits.max[axis]} mm)`);
         accepted = false;
       }
     }
