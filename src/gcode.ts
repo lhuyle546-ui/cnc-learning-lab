@@ -120,11 +120,17 @@ export function simulateProgram(
   blocks: Block[],
   limits: TravelLimits = DEFAULT_LIMITS,
   initial: Position = { x: 0, y: 0, z: 0 },
+  workOffset: Position = { x: 0, y: 0, z: 0 },
 ): SimulationStep[] {
   let position = { ...initial };
   return blocks.map((block): SimulationStep => {
     const from = { ...position };
     const candidate = applyBlock(position, block);
+    if (block.absolute) {
+      for (const axis of ["x", "y", "z"] as const) {
+        if (block.target[axis] !== undefined) candidate[axis] += workOffset[axis];
+      }
+    }
     const warnings = [...block.warnings];
     let accepted = block.motion !== null;
 
