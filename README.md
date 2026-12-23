@@ -10,7 +10,8 @@ Open-source, offline-first CNC learning and simulation project. Designed for iPh
 - Vietnamese-first, mobile-first interface.
 - Modal G-code parser for G0/G1, G90/G91, G20/G21 and X/Y/Z coordinates, including incremental moves and inch-to-mm conversion.
 - Safer handling for unsupported motion, malformed comments, duplicate axes and unrecognized syntax.
-- Single-block stepping and live coordinate display.
+- Single-block stepping, live coordinates, and an XY toolpath preview (G0 rapid / G1 feed).
+- Configurable-in-code travel envelope checks (default X 0–300, Y 0–200, Z -150–150 mm); out-of-range moves are blocked and the last safe position is retained.
 - Unsupported motion codes are warned and their movement is ignored.
 - PWA manifest and service worker for app-shell caching.
 - Automated parser tests with Vitest.
@@ -28,7 +29,7 @@ npm run build
 ## MVP roadmap
 
 1. Continue expanding parser semantics and regression tests before adding more G-code families.
-2. Add safe simulation boundaries, feed/rapid visualization and coordinate systems.
+2. Add editable machine profiles and coordinate systems.
 3. Build a 3D 3-axis milling scene with Three.js.
 4. Add IndexedDB projects, saved lessons and offline persistence.
 5. Expand carefully toward 4-axis, turning and Mill-Turn after validation.
@@ -43,4 +44,4 @@ npm run build
 
 ## Status
 
-The first interactive 2D learning/simulation screen and a basic parser test suite are present. 3D rendering, richer simulation, and local project persistence remain planned work.
+The interactive 2D learning screen now includes a modal G-code engine, travel-limit blocking, XY toolpath preview and Vitest regression tests. 3D rendering and local project persistence remain planned work. GitHub Actions is configured to run build and tests; check the Actions result before treating a revision as verified.
