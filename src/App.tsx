@@ -58,7 +58,7 @@ export function App() {
         <div className="axis axis-x">X → 300 mm</div><div className="axis axis-y">Y ↑ 200 mm</div>
         <p>Đường dao XY · G0 nét đứt · G1 nét liền</p>
       </div>
-      <p className="hint">Giới hạn mô phỏng: X 0–300 · Y 0–200 · Z -150–0 mm. Đây là vùng tọa độ mẫu, không đại diện cho mọi máy.</p>
+      <p className="hint">Giới hạn mô phỏng: X 0–300 · Y 0–200 · Z -150–150 mm. Đây là vùng tọa độ mẫu, không đại diện cho mọi máy.</p>
       {current && <p className={current.block.motion === null && current.warnings.length === 0 ? "hint" : current.accepted ? "success" : "blocked"}>{current.block.motion === null && current.warnings.length === 0 ? `Dòng ${current.block.line}: lệnh thiết lập, không có chuyển động` : current.accepted ? `Dòng ${current.block.line}: chuyển động được chấp nhận` : `Dòng ${current.block.line}: chuyển động bị chặn`}</p>}
     </section>
     <section className="panel">
