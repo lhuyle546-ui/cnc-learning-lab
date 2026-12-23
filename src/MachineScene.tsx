@@ -194,18 +194,25 @@ export function MachineScene({ profile, steps, step, position }: Props) {
     edges.position.copy(stockMesh.position);
     model.add(edges);
 
-    const pathPoints: THREE.Vector3[] = [];
+    // Render each accepted move separately so rapid travel and cutting are visually distinct.
     const visibleSteps = steps.slice(0, step).filter((item) => item.accepted && item.block.motion);
     for (const item of visibleSteps) {
-      if (pathPoints.length === 0) pathPoints.push(world(item.from));
-      pathPoints.push(world(item.to));
-    }
-    if (pathPoints.length > 1) {
-      const path = new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(pathPoints),
-        new THREE.LineBasicMaterial({ color: MATERIALS.cut }),
-      );
-      model.add(path);
+      if (item.from.x === item.to.x && item.from.y === item.to.y && item.from.z === item.to.z) continue;
+      const points = [world(item.from), world(item.to)];
+      const geometry = new THREE.BufferGeometry().setFromPoints(points);
+      if (item.block.motion === "G0") {
+        const rapid = new THREE.Line(
+          geometry,
+          new THREE.LineDashedMaterial({ color: MATERIALS.rapid, dashSize: 0.11, gapSize: 0.07, linewidth: 1 }),
+        );
+        rapid.computeLineDistances();
+        model.add(rapid);
+      } else {
+        model.add(new THREE.Line(
+          geometry,
+          new THREE.LineBasicMaterial({ color: MATERIALS.cut }),
+        ));
+      }
     }
 
     const tip = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), mat(MATERIALS.tool, 0.3, 0.35));
@@ -235,7 +242,7 @@ export function MachineScene({ profile, steps, step, position }: Props) {
   }, [profile, steps, step, position]);
 
   return <div className="scene-shell">
-    <div className="scene-toolbar"><span>3D MACHINE VIEW</span><span>KÉO ĐỂ XOAY · CHỤM ĐỂ ZOOM</span></div>
+    <div className="scene-toolbar"><span>3D MACHINE VIEW</span><span>G0 NÉT ĐỨT · G1 NÉT LIỀN</span></div>
     <div className="scene-canvas" ref={hostRef}>
       {fallback && <div className="webgl-fallback">Thiết bị hoặc trình duyệt chưa hỗ trợ WebGL. Bạn vẫn có thể dùng bản xem đường chạy dao 2D bên dưới.</div>}
     </div>
