@@ -21,7 +21,7 @@ export interface SimulationStep {
 
 const WORD = /([A-Z])\s*([-+]?(?:\d+\.?\d*|\.\d+))/gi;
 const AXES = ["X", "Y", "Z"] as const;
-export const DEFAULT_LIMITS: TravelLimits = { min: { x: 0, y: 0, z: -150 }, max: { x: 300, y: 200, z: 0 } };
+export const DEFAULT_LIMITS: TravelLimits = { min: { x: 0, y: 0, z: -150 }, max: { x: 300, y: 200, z: 150 } };
 
 /** Educational subset only. Unsupported G commands suppress movement, never guess. */
 export function parseProgram(source: string): Block[] {
